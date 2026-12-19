@@ -369,7 +369,7 @@ function App() {
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-[0.24em] transition duration-300 ${
+                className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] transition duration-300 max-[520px]:px-1 max-[520px]:tracking-[0.06em] max-[380px]:text-[10px] ${
                   activeSection === item.id
                     ? "bg-white/8 text-[#F3F6FB]"
                     : "text-[#AAB4C4] hover:bg-white/8 hover:text-[#F3F6FB]"
@@ -397,6 +397,7 @@ function App() {
           />
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div className="js-reveal section-fade max-w-4xl">
+              <div className="mb-4 text-xs font-bold uppercase tracking-[0.34em] text-[#45D6FF]">About</div>
               <ParticleText
                 as="h1"
                 text="Jiazuo Zhang"
@@ -467,7 +468,7 @@ function App() {
           <div className="space-y-8">
             <div className="js-reveal section-fade grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
               <div className="max-w-xl">
-                <div className="text-xs uppercase tracking-[0.34em] text-[#45D6FF]">Strengths</div>
+                <div className="text-xs font-bold uppercase tracking-[0.34em] text-[#45D6FF]">Strengths</div>
                 <h2 className="mt-4 font-[Instrument_Serif] text-[2.45rem] leading-[1.02] tracking-[0.01em] text-[#F3F6FB] sm:text-[3.05rem]">
                   What I tend to bring into a product team.
                 </h2>
@@ -485,7 +486,7 @@ function App() {
 
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" id="experience">
           <div className="js-reveal section-fade mb-10 max-w-2xl">
-            <div className="text-xs uppercase tracking-[0.34em] text-[#45D6FF]">Experience</div>
+            <div className="text-xs font-bold uppercase tracking-[0.34em] text-[#45D6FF]">Experience</div>
             <h2 className="mt-4 font-[Instrument_Serif] text-[2.45rem] leading-[1.02] tracking-[0.01em] text-[#F3F6FB] sm:text-[3.05rem]">Experience and Education</h2>
           </div>
 
@@ -521,7 +522,7 @@ function App() {
         <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8" id="projects">
           <div className="js-reveal section-fade mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <div className="text-xs uppercase tracking-[0.34em] text-[#45D6FF]">Selected Projects</div>
+              <div className="text-xs font-bold uppercase tracking-[0.34em] text-[#45D6FF]">Selected Projects</div>
               <h2 className="mt-4 font-[Instrument_Serif] text-[2.45rem] leading-[1.02] tracking-[0.01em] text-[#F3F6FB] sm:text-[3.05rem]">
                 A coverflow-style reel of systems I have shipped.
               </h2>

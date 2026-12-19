@@ -160,21 +160,6 @@
   transform: translateZ(-40px);
 }
 
-.cursor-glow {
-  width: 14rem;
-  height: 14rem;
-  border-radius: 999px;
-  transform: translate(-50%, -50%);
-  background:
-    radial-gradient(circle, rgba(69, 214, 255, 0.24) 0%, rgba(69, 214, 255, 0.14) 20%, rgba(69, 214, 255, 0.07) 42%, rgba(111, 124, 255, 0.07) 60%, rgba(18, 15, 23, 0) 78%);
-  filter: blur(24px);
-  opacity: 0.86;
-  transition:
-    left 90ms ease-out,
-    top 90ms ease-out,
-    opacity 180ms ease-out;
-}
-
 @keyframes orbitSpin {
   from {
     transform: rotate(0deg);
@@ -189,8 +174,7 @@
   .section-fade,
   .section-fade.is-visible,
   .project-shell,
-  .hero-orbit::before,
-  .cursor-glow {
+  .hero-orbit::before {
     animation: none !important;
     transition: none !important;
     transform: none !important;

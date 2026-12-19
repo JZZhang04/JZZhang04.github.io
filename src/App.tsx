@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import SkillGrid from "./components/SkillGrid";
 import "./App.css";
 import ParticleText from "./components/ParticleText";
@@ -209,7 +209,6 @@ function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeSection, setActiveSection] = useState("top");
   const carouselRef = useRef<HTMLDivElement | null>(null);
-  const [cursorGlow, setCursorGlow] = useState({ x: -240, y: -240 });
 
   useEffect(() => {
     const revealItems = Array.from(document.querySelectorAll<HTMLElement>(".js-reveal:not(.timeline-entry)"));
@@ -349,14 +348,6 @@ function App() {
     container.scrollTo({ left, behavior: "smooth" });
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    setCursorGlow({ x: event.clientX, y: event.clientY });
-  };
-
-  const handlePointerLeave = () => {
-    setCursorGlow({ x: -240, y: -240 });
-  };
-
   return (
     <div className="portfolio-page relative min-h-screen overflow-x-clip text-[#F3F6FB] selection:bg-[#45D6FF]/30 selection:text-white">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.035),_transparent_62%)] opacity-80" />
@@ -383,18 +374,7 @@ function App() {
       </header>
 
       <main id="top" className="relative z-10">
-        <section
-          className="mx-auto flex max-w-7xl flex-col justify-start px-4 pb-28 pt-24 sm:px-6 lg:px-8 lg:pb-24 lg:pt-28"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-        >
-          <div
-            className="cursor-glow pointer-events-none absolute z-[1] hidden md:block"
-            style={{
-              left: `${cursorGlow.x}px`,
-              top: `${cursorGlow.y}px`,
-            }}
-          />
+        <section className="mx-auto flex max-w-7xl flex-col justify-start px-4 pb-28 pt-24 sm:px-6 lg:px-8 lg:pb-24 lg:pt-28">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div className="js-reveal section-fade max-w-4xl">
               <div className="mb-4 text-xs font-bold uppercase tracking-[0.34em] text-[#45D6FF]">About</div>

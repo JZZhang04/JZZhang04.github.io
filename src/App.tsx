@@ -1,16 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import {
-  Background,
-  BaseEdge,
-  Handle,
-  Position,
-  ReactFlow,
-  type Edge,
-  type EdgeProps,
-  type Node,
-  type NodeProps,
-} from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import SkillGrid from "./components/SkillGrid";
 import "./App.css";
 import ParticleText from "./components/ParticleText";
 
@@ -36,26 +25,17 @@ type TimelineItem = {
   period: string;
 };
 
-type SkillKind = "root" | "category" | "skill";
-
-type SkillNodeData = {
-  label: string;
-  kind: SkillKind;
-};
-
-type SkillNode = Node<SkillNodeData, "skillNode">;
-
 function IconFile({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"
+        d="M14 2H6.5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.55"
         strokeLinejoin="round"
       />
-      <path d="M14 2v6h6" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M8 13h8M8 17h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M14 2v6h5.5" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" />
+      <path d="M8 13h8M8 17h8" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
     </svg>
   );
 }
@@ -64,12 +44,12 @@ function IconMail({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
+        d="M4 4.5h16a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 17V7A2.5 2.5 0 0 1 4 4.5z"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.55"
         strokeLinejoin="round"
       />
-      <path d="m22 8-10 7L2 8" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="m22 6-9 7a1.65 1.65 0 0 1-2 0L2 6" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -84,11 +64,18 @@ function IconGitHub({ className }: IconProps) {
 
 function IconLinkedIn({ className }: IconProps) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg className={className} viewBox="-1 0 24 25" fill="currentColor" aria-hidden="true">
       <path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8h4V24h-4V8zM8.5 8h3.8v2.2h.05c.53-1 1.83-2.2 3.76-2.2 4.02 0 4.76 2.65 4.76 6.1V24h-4v-8.5c0-2.03-.04-4.63-2.82-4.63-2.82 0-3.25 2.2-3.25 4.48V24h-4V8z" />
     </svg>
   );
 }
+
+const contactLinks = [
+  { label: "Resume", href: "/Resume_Jiazuo_Zhang.pdf", Icon: IconFile },
+  { label: "Email", href: "mailto:jiazuozhang04@gmail.com", Icon: IconMail },
+  { label: "GitHub", href: "https://github.com/jzzhang04", Icon: IconGitHub },
+  { label: "LinkedIn", href: "https://linkedin.com/in/jiazuozhang", Icon: IconLinkedIn },
+];
 
 const projects: Project[] = [
   {
@@ -152,208 +139,6 @@ const projects: Project[] = [
   },
 ];
 
-const skillGroups = [
-  {
-    title: "Frontend Systems",
-    items: ["React", "Next.js", "TypeScript", "JavaScript", "Angular", "Redux"],
-  },
-  {
-    title: "Backend & APIs",
-    items: ["Node.js", "NestJS", "Spring Boot", "REST APIs", "Java", "Python"],
-  },
-  {
-    title: "Data & Persistence",
-    items: ["PostgreSQL", "MySQL", "MongoDB", "Firebase", "SQLite"],
-  },
-  {
-    title: "Applied AI",
-    items: ["LLM Workflows", "PyTorch", "scikit-learn", "pandas", "NumPy"],
-  },
-];
-
-const skillNodeSizes: Record<SkillKind, { width: number; height: number }> = {
-  root: { width: 240, height: 70 },
-  category: { width: 190, height: 62 },
-  skill: { width: 104, height: 40 },
-};
-
-const skillTreeLayout = {
-  groupWidth: 240,
-  groupGap: 50,
-  skillColumnGap: 14,
-  skillRowGap: 58,
-  skillsPerRow: 2,
-  startX: 0,
-  startY: 0,
-  categoryY: 140,
-  skillY: 270,
-};
-
-function toNodeId(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
-
-function getSkillGraph() {
-  const nodes: SkillNode[] = [];
-  const edges: Edge[] = [];
-  const rootId = "product-engineering";
-  const rootSize = skillNodeSizes.root;
-  const categorySize = skillNodeSizes.category;
-  const skillSize = skillNodeSizes.skill;
-  const graphWidth =
-    skillGroups.length * skillTreeLayout.groupWidth + (skillGroups.length - 1) * skillTreeLayout.groupGap;
-
-  nodes.push({
-    id: rootId,
-    type: "skillNode",
-    data: { label: "Full-Stack Engineering", kind: "root" },
-    position: {
-      x: graphWidth / 2 - rootSize.width / 2,
-      y: skillTreeLayout.startY,
-    },
-    style: {
-      width: rootSize.width,
-      height: rootSize.height,
-    },
-    measured: {
-      width: rootSize.width,
-      height: rootSize.height,
-    },
-    sourcePosition: Position.Bottom,
-    targetPosition: Position.Top,
-  });
-
-  skillGroups.forEach((group, groupIndex) => {
-    const groupId = toNodeId(group.title);
-    const groupX = skillTreeLayout.startX + groupIndex * (skillTreeLayout.groupWidth + skillTreeLayout.groupGap);
-    const categoryX = groupX + skillTreeLayout.groupWidth / 2 - categorySize.width / 2;
-
-    nodes.push({
-      id: groupId,
-      type: "skillNode",
-      data: { label: group.title, kind: "category" },
-      position: { x: categoryX, y: skillTreeLayout.categoryY },
-      style: {
-        width: categorySize.width,
-        height: categorySize.height,
-      },
-      measured: {
-        width: categorySize.width,
-        height: categorySize.height,
-      },
-      sourcePosition: Position.Bottom,
-      targetPosition: Position.Top,
-    });
-    edges.push({
-      id: `${rootId}-${groupId}`,
-      source: rootId,
-      target: groupId,
-      type: "rootBranch",
-      className: "skill-graph-edge skill-graph-edge-primary",
-    });
-
-    group.items.forEach((item, itemIndex) => {
-      const itemId = `${groupId}-${toNodeId(item)}`;
-      const row = Math.floor(itemIndex / skillTreeLayout.skillsPerRow);
-      const column = itemIndex % skillTreeLayout.skillsPerRow;
-      const rowItemCount = Math.min(skillTreeLayout.skillsPerRow, group.items.length - row * skillTreeLayout.skillsPerRow);
-      const rowWidth = rowItemCount * skillSize.width + (rowItemCount - 1) * skillTreeLayout.skillColumnGap;
-      const skillX =
-        groupX +
-        skillTreeLayout.groupWidth / 2 -
-        rowWidth / 2 +
-        column * (skillSize.width + skillTreeLayout.skillColumnGap);
-
-      nodes.push({
-        id: itemId,
-        type: "skillNode",
-        data: { label: item, kind: "skill" },
-        position: {
-          x: skillX,
-          y: skillTreeLayout.skillY + row * skillTreeLayout.skillRowGap,
-        },
-        style: {
-          width: skillSize.width,
-          height: skillSize.height,
-        },
-        measured: {
-          width: skillSize.width,
-          height: skillSize.height,
-        },
-        sourcePosition: Position.Bottom,
-        targetPosition: Position.Top,
-      });
-      edges.push({
-        id: `${groupId}-${itemId}`,
-        source: groupId,
-        target: itemId,
-        type: "skillCurve",
-        className: "skill-graph-edge",
-      });
-    });
-  });
-
-  return { nodes, edges };
-}
-
-function SkillGraphNode({ data }: NodeProps<SkillNode>) {
-  return (
-    <div className={`skill-graph-node skill-graph-node-${data.kind}`}>
-      {data.kind === "category" ? <Handle type="target" position={Position.Top} className="skill-graph-handle" /> : null}
-      {data.kind === "skill" ? <Handle type="target" position={Position.Top} className="skill-graph-handle" /> : null}
-      <span>{data.label}</span>
-      {data.kind === "root" ? <Handle type="source" position={Position.Bottom} className="skill-graph-handle" /> : null}
-      {data.kind === "category" ? <Handle type="source" position={Position.Bottom} className="skill-graph-handle" /> : null}
-    </div>
-  );
-}
-
-function SkillCurveEdge({
-  id,
-  sourceX,
-  sourceY,
-  targetX,
-  targetY,
-  markerEnd,
-  style,
-}: EdgeProps) {
-  const verticalDistance = Math.abs(targetY - sourceY);
-  const horizontalDistance = Math.abs(targetX - sourceX);
-  const radius = Math.max(58, Math.max(verticalDistance, horizontalDistance) * 0.36);
-  const edgePath =
-    horizontalDistance > verticalDistance
-      ? `M ${sourceX},${sourceY} C ${sourceX + radius},${sourceY} ${targetX - radius},${targetY} ${targetX},${targetY}`
-      : `M ${sourceX},${sourceY} C ${sourceX},${sourceY + radius} ${targetX},${targetY - radius} ${targetX},${targetY}`;
-
-  return <BaseEdge id={id} path={edgePath} markerEnd={markerEnd} style={style} />;
-}
-
-function RootBranchEdge({
-  id,
-  sourceX,
-  sourceY,
-  targetX,
-  targetY,
-  markerEnd,
-  style,
-}: EdgeProps) {
-  const verticalDistance = Math.abs(targetY - sourceY);
-  const horizontalDistance = Math.abs(targetX - sourceX);
-  const radius = Math.max(38, Math.max(verticalDistance, horizontalDistance) * 0.22);
-  const edgePath = `M ${sourceX},${sourceY} C ${sourceX},${sourceY + radius} ${targetX},${targetY - radius} ${targetX},${targetY}`;
-
-  return <BaseEdge id={id} path={edgePath} markerEnd={markerEnd} style={style} />;
-}
-
-const skillNodeTypes = {
-  skillNode: SkillGraphNode,
-};
-
-const skillEdgeTypes = {
-  skillCurve: SkillCurveEdge,
-  rootBranch: RootBranchEdge,
-};
-
 const timeline: TimelineItem[] = [
   {
     alt: "Intellilake",
@@ -364,8 +149,8 @@ const timeline: TimelineItem[] = [
   },
   {
     logo: "/logos/blinkle.png",
-    alt: "Blinkle AI",
-    name: "Blinkle AI",
+    alt: "SnapJob AI",
+    name: "SnapJob AI",
     title: "Software Engineer Intern",
     detail: "Built full-stack product workflows across React, Next.js, NestJS, AWS, PostgreSQL, and Stripe.",
     period: "Boston · 2025 - 2026",
@@ -425,7 +210,6 @@ function App() {
   const [activeSection, setActiveSection] = useState("top");
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const [cursorGlow, setCursorGlow] = useState({ x: -240, y: -240 });
-  const skillGraph = useMemo(() => getSkillGraph(), []);
 
   useEffect(() => {
     const revealItems = Array.from(document.querySelectorAll<HTMLElement>(".js-reveal:not(.timeline-entry)"));
@@ -574,8 +358,7 @@ function App() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#120F17] text-[#F3F6FB] selection:bg-[#45D6FF]/30 selection:text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[#120F17]" />
+    <div className="portfolio-page relative min-h-screen overflow-x-clip text-[#F3F6FB] selection:bg-[#45D6FF]/30 selection:text-white">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.035),_transparent_62%)] opacity-80" />
 
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[rgba(18,15,23,0.82)] backdrop-blur-xl">
@@ -612,7 +395,7 @@ function App() {
               top: `${cursorGlow.y}px`,
             }}
           />
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_9.6rem] lg:items-end">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div className="js-reveal section-fade max-w-4xl">
               <ParticleText
                 as="h1"
@@ -660,41 +443,22 @@ function App() {
               </p>
             </div>
 
-            <div className="js-reveal section-fade flex flex-wrap gap-3 lg:flex-col lg:items-stretch lg:justify-end">
-              <a
-                href="/Resume_Jiazuo_Zhang.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-start gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-3 text-left text-sm font-semibold text-[#F3F6FB] transition duration-300 hover:-translate-y-1 hover:border-[#F3F6FB] hover:bg-[#F3F6FB] hover:text-[#0C1220] hover:shadow-[0_18px_50px_rgba(255,255,255,0.18)]"
-              >
-                <IconFile className="h-4 w-4" />
-                Resume
-              </a>
-              <a
-                href="mailto:jiazuozhang04@gmail.com"
-                className="inline-flex items-center justify-start gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-3 text-left text-sm font-semibold text-[#F3F6FB] transition duration-300 hover:-translate-y-1 hover:border-[#F3F6FB] hover:bg-[#F3F6FB] hover:text-[#0C1220] hover:shadow-[0_18px_50px_rgba(255,255,255,0.18)]"
-              >
-                <IconMail className="h-4 w-4" />
-                Email
-              </a>
-              <a
-                href="https://github.com/jzzhang04"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-start gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-3 text-left text-sm font-semibold text-[#F3F6FB] transition duration-300 hover:-translate-y-1 hover:border-[#F3F6FB] hover:bg-[#F3F6FB] hover:text-[#0C1220] hover:shadow-[0_18px_50px_rgba(255,255,255,0.18)]"
-              >
-                <IconGitHub className="h-4 w-4" />
-                GitHub
-              </a>
-              <a
-                href="https://linkedin.com/in/jiazuozhang"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-start gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-3 text-left text-sm font-semibold text-[#F3F6FB] transition duration-300 hover:-translate-y-1 hover:border-[#F3F6FB] hover:bg-[#F3F6FB] hover:text-[#0C1220] hover:shadow-[0_18px_50px_rgba(255,255,255,0.18)]"
-              >
-                <IconLinkedIn className="h-4 w-4" />
-                LinkedIn
-              </a>
+            <div className="contact-links js-reveal section-fade">
+              {contactLinks.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  className="contact-card"
+                  href={href}
+                  target={href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel="noopener noreferrer"
+                >
+                  <Icon className="contact-icon" />
+                  <strong>{label}</strong>
+                  <svg className="contact-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 20 20 4M8 4h12v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+              ))}
             </div>
           </div>
         </section>
@@ -715,30 +479,7 @@ function App() {
               </p>
             </div>
 
-            <div className="js-reveal section-fade skill-graph-shell">
-              <ReactFlow
-                nodes={skillGraph.nodes}
-                edges={skillGraph.edges}
-                nodeTypes={skillNodeTypes}
-                edgeTypes={skillEdgeTypes}
-                className="skill-graph-flow"
-                fitView
-                fitViewOptions={{ padding: 0.08 }}
-                minZoom={0.65}
-                maxZoom={1}
-                nodesDraggable={false}
-                nodesConnectable={false}
-                elementsSelectable={false}
-                panOnDrag={false}
-                panOnScroll={false}
-                zoomOnScroll={false}
-                zoomOnPinch={false}
-                zoomOnDoubleClick={false}
-                proOptions={{ hideAttribution: true }}
-              >
-                <Background color="rgba(170, 180, 196, 0.18)" gap={22} size={1} />
-              </ReactFlow>
-            </div>
+            <SkillGrid />
           </div>
         </section>
 
@@ -756,7 +497,7 @@ function App() {
               >
                 <div className={`hidden md:block ${index % 2 === 0 ? "md:pr-10" : "md:pl-10"}`} />
                 <div className={`relative ${index % 2 === 0 ? "md:pl-10" : "md:pr-10"}`}>
-                  <div className="ml-10 rounded-[1.8rem] border border-white/10 bg-[#120F17] p-5 backdrop-blur md:ml-0">
+                  <div className="timeline-card ml-10 rounded-[1.8rem] p-5 md:ml-0">
                     <div className="flex items-center gap-4">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-[#120F17]">
                         {item.logo ? (
@@ -764,7 +505,7 @@ function App() {
                         ) : null}
                       </div>
                       <div>
-                        <div className="text-lg font-semibold text-[#F3F6FB]">{item.name}</div>
+                        <h3 className="text-lg font-semibold text-[#F5F5F5]">{item.name}</h3>
                         <div className="text-xs uppercase tracking-[0.22em] text-[#AAB4C4]">{item.period}</div>
                       </div>
                     </div>

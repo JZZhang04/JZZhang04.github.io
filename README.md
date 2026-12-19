@@ -2,7 +2,9 @@
 
 This is a personal portfolio site for presenting my software engineering background, technical skills, experience, education, and selected projects.
 
-The site is built with React, TypeScript, Vite, CSS, and React Flow.
+The site is built with React, TypeScript, Vite, and CSS.
+
+The skill cards use local SVGs adapted from [SVG Logos](https://github.com/gilbarbara/logos) via @iconify-json/logos 1.2.21, with custom symbols for SQL, REST APIs, and Codex.
 
 ## Visit
 

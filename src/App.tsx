@@ -1,20 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import ProjectCarousel, { type Project } from "./components/ProjectCarousel";
 import SkillGrid from "./components/SkillGrid";
 import "./App.css";
 import ParticleText from "./components/ParticleText";
 
 type IconProps = { className?: string };
-
-type Project = {
-  title: string;
-  description: string;
-  stack: string[];
-  image: string;
-  live?: string;
-  github?: string;
-  linksUnavailable?: boolean;
-  eyebrow: string;
-};
 
 type TimelineItem = {
   logo?: string;
@@ -215,9 +205,7 @@ const navItems = [
 ];
 
 function App() {
-  const [activeIndex, setActiveIndex] = useState(0);
   const [activeSection, setActiveSection] = useState("top");
-  const carouselRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const revealItems = Array.from(document.querySelectorAll<HTMLElement>(".js-reveal:not(.timeline-entry)"));
@@ -267,69 +255,6 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const container = carouselRef.current;
-    if (!container) return;
-
-    let frame = 0;
-    const updateActive = () => {
-      frame = 0;
-      const cards = Array.from(container.querySelectorAll<HTMLElement>("[data-card]"));
-      if (!cards.length) return;
-
-      const containerRect = container.getBoundingClientRect();
-      const center = containerRect.left + containerRect.width / 2;
-
-      let nextIndex = 0;
-      let minDistance = Number.POSITIVE_INFINITY;
-
-      cards.forEach((card, index) => {
-        const rect = card.getBoundingClientRect();
-        const cardCenter = rect.left + rect.width / 2;
-        const distance = Math.abs(cardCenter - center);
-        if (distance < minDistance) {
-          minDistance = distance;
-          nextIndex = index;
-        }
-      });
-
-      setActiveIndex(nextIndex);
-    };
-
-    const requestUpdate = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(updateActive);
-    };
-
-    updateActive();
-    container.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate);
-
-    return () => {
-      container.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", requestUpdate);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  useEffect(() => {
-    const container = carouselRef.current;
-    if (!container) return;
-
-    const handleWheel = (event: globalThis.WheelEvent) => {
-      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-        event.preventDefault();
-        container.scrollBy({ left: event.deltaY * 1.1, behavior: "auto" });
-      }
-    };
-
-    container.addEventListener("wheel", handleWheel, { passive: false });
-
-    return () => {
-      container.removeEventListener("wheel", handleWheel);
-    };
-  }, []);
-
-  useEffect(() => {
     const observers: IntersectionObserver[] = [];
     navItems.forEach(({ id }) => {
       const el = document.getElementById(id);
@@ -346,15 +271,6 @@ function App() {
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const centerCard = (index: number) => {
-    const container = carouselRef.current;
-    const card = container?.querySelectorAll<HTMLElement>("[data-card]")[index];
-    if (!container || !card) return;
-
-    const left = card.offsetLeft - container.clientWidth / 2 + card.clientWidth / 2;
-    container.scrollTo({ left, behavior: "smooth" });
   };
 
   return (
@@ -518,105 +434,7 @@ function App() {
             </div>
           </div>
 
-          <div className="js-reveal section-fade coverflow-shell rounded-[2rem] border border-white/10 bg-[#120F17] px-0 py-8 shadow-[0_30px_80px_rgba(2,8,23,0.45)] backdrop-blur-xl sm:px-2">
-            <div ref={carouselRef} className="coverflow-track flex gap-6 overflow-x-auto px-5 pb-4 pt-6 sm:px-8">
-              {projects.map((project, index) => {
-                const distance = index - activeIndex;
-                const absDistance = Math.abs(distance);
-                const translateX = distance * 22;
-                const rotateY = distance * -18;
-                const translateY = absDistance === 0 ? -12 : absDistance * 14;
-                const scale = absDistance === 0 ? 1 : Math.max(0.82, 1 - absDistance * 0.08);
-                const opacity = absDistance > 2 ? 0.42 : 1 - absDistance * 0.18;
-
-                return (
-                  <article
-                    key={project.title}
-                    data-card
-                    onClick={() => centerCard(index)}
-                    className={`project-shell relative h-[34rem] w-[82vw] max-w-[26rem] shrink-0 cursor-pointer snap-center overflow-hidden rounded-[2rem] border border-white/10 bg-[#120F17] transition-all duration-500 md:w-[26rem] ${
-                      index === activeIndex ? "ring-1 ring-[#45D6FF]/35" : ""
-                    }`}
-                    style={{
-                      transform: `translate3d(${translateX}px, ${translateY}px, 0) rotateY(${rotateY}deg) scale(${scale})`,
-                      opacity,
-                      zIndex: projects.length - absDistance,
-                    }}
-                  >
-                    <div className="absolute inset-0 bg-[#120F17]" />
-                    <div className="relative flex h-full flex-col p-5 sm:p-6">
-                      <div className="overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#120F17]">
-                        <img
-                          src={project.image}
-                          alt={project.title}
-                          className="h-56 w-full object-cover object-top transition duration-700 hover:scale-[1.04]"
-                        />
-                      </div>
-
-                      <div className="mt-5 text-[10px] uppercase tracking-[0.3em] text-[#AAB4C4]/75">{project.eyebrow}</div>
-                      <h3 className="mt-3 text-2xl font-semibold leading-tight text-[#F3F6FB]">{project.title}</h3>
-                      <p className="mt-4 text-sm leading-7 text-[#AAB4C4]">{project.description}</p>
-
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        {project.stack.map((item) => (
-                          <span
-                            key={item}
-                            className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-[#AAB4C4]"
-                          >
-                            {item}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="mt-auto flex gap-3 pt-6">
-                        {project.linksUnavailable ? (
-                          <span className="inline-flex cursor-not-allowed items-center rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#6F7A8A]">
-                            Coming Soon
-                          </span>
-                        ) : null}
-                        {!project.linksUnavailable && project.live ? (
-                          <a
-                            href={project.live}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(event) => event.stopPropagation()}
-                            className="inline-flex items-center rounded-full bg-[#F3F6FB] px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#0C1220] transition duration-300 hover:-translate-y-0.5"
-                          >
-                            Live
-                          </a>
-                        ) : null}
-                        {!project.linksUnavailable && project.github ? (
-                          <a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(event) => event.stopPropagation()}
-                            className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#F3F6FB] transition duration-300 hover:-translate-y-0.5 hover:bg-white/[0.1]"
-                          >
-                            GitHub
-                          </a>
-                        ) : null}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            <div className="mt-4 flex items-center justify-center gap-2 px-5 pb-2">
-              {projects.map((project, index) => (
-                <button
-                  key={project.title}
-                  type="button"
-                  onClick={() => centerCard(index)}
-                  className={`h-2.5 rounded-full transition-all duration-300 ${
-                    index === activeIndex ? "w-10 bg-[#45D6FF]" : "w-2.5 bg-white/25 hover:bg-white/45"
-                  }`}
-                  aria-label={`Focus ${project.title}`}
-                />
-              ))}
-            </div>
-          </div>
+          <ProjectCarousel projects={projects} />
         </section>
       </main>
     </div>

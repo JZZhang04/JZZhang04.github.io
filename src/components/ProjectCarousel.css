@@ -1,0 +1,96 @@
+.coverflow-shell {
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(2, 8, 23, 0.45);
+}
+
+.project-stage {
+  --card-width: min(80vw, 26rem);
+  --card-gap: clamp(0.5rem, 8vw - 2rem, 3.5rem);
+  perspective: 1800px;
+  padding: 1rem 0;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+
+.project-stage:active {
+  cursor: grabbing;
+}
+
+/* Offset the cylinder by its radius so the front card stays at its natural size. */
+.project-ring {
+  width: var(--card-width);
+  height: 34rem;
+  margin: 0 auto;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--radius))) rotateY(var(--rotation, 0deg));
+}
+
+.project-shell {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  box-shadow: 0 18px 40px #0004;
+}
+
+.project-shell[aria-hidden="true"] {
+  cursor: pointer;
+  opacity: 0.64;
+}
+
+.project-shell[aria-hidden="true"] > div {
+  pointer-events: none;
+}
+
+.project-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.project-controls button {
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  min-width: 1.5rem;
+  border-radius: 1rem;
+}
+
+.project-controls svg {
+  width: 2.5rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.project-controls button:hover {
+  color: #45d6ff;
+}
+
+.project-dot::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 1rem;
+  background: #ffffff50;
+}
+
+.project-dot:hover::before {
+  background: #ffffffaa;
+}
+
+.project-dot[aria-current="true"]::before {
+  width: 2rem;
+  background: #45d6ff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-shell {
+    transition: opacity 240ms ease;
+  }
+}

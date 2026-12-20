@@ -108,58 +108,6 @@
   z-index: 1;
 }
 
-.coverflow-shell {
-  position: relative;
-}
-
-.coverflow-shell::before,
-.coverflow-shell::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 6rem;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.coverflow-shell::before {
-  left: 0;
-  background: linear-gradient(90deg, rgba(18, 15, 23, 0.94), rgba(18, 15, 23, 0));
-}
-
-.coverflow-shell::after {
-  right: 0;
-  background: linear-gradient(270deg, rgba(18, 15, 23, 0.94), rgba(18, 15, 23, 0));
-}
-
-.coverflow-track {
-  perspective: 1800px;
-  perspective-origin: center center;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.coverflow-track::-webkit-scrollbar {
-  display: none;
-}
-
-.project-shell {
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-  box-shadow: 0 20px 70px rgba(15, 23, 42, 0.45);
-}
-
-.project-shell::after {
-  content: "";
-  position: absolute;
-  inset: auto 12% -1.5rem;
-  height: 2rem;
-  background: radial-gradient(circle, rgba(15, 23, 42, 0.5), transparent 72%);
-  filter: blur(16px);
-  transform: translateZ(-40px);
-}
-
 @keyframes orbitSpin {
   from {
     transform: rotate(0deg);
@@ -173,7 +121,6 @@
 @media (prefers-reduced-motion: reduce) {
   .section-fade,
   .section-fade.is-visible,
-  .project-shell,
   .hero-orbit::before {
     animation: none !important;
     transition: none !important;
@@ -181,7 +128,8 @@
   }
 }
 
-.timeline-card {
+.timeline-card,
+.project-shell {
   border: 2px solid rgba(255, 255, 255, 0.15);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 65%), #120f17;
 }

@@ -69,16 +69,6 @@ const contactLinks = [
 
 const projects: Project[] = [
   {
-    eyebrow: "Commerce System",
-    title: "Full-Stack E-Commerce Platform",
-    description:
-      "A production-style shopping experience with secure auth, checkout flow, and a backend shaped around clear product operations.",
-    stack: ["Angular", "Spring Boot", "MySQL", "Stripe"],
-    image: "/ecommerce.png",
-    live: "https://ecommerce-angular-jzzhang.netlify.app",
-    github: "https://github.com/JZZhang04/angular-ecommerce",
-  },
-  {
     eyebrow: "Spatial Storytelling",
     title: "Cryptids Field Guide Map",
     description:
@@ -87,6 +77,16 @@ const projects: Project[] = [
     image: "/cryptids.png",
     live: "https://jzzhang04.github.io/cryptids-map",
     github: "https://github.com/JZZhang04/cryptids-map",
+  },
+  {
+    eyebrow: "Commerce System",
+    title: "Full-Stack E-Commerce Platform",
+    description:
+      "A production-style shopping experience with secure auth, checkout flow, and a backend shaped around clear product operations.",
+    stack: ["Angular", "Spring Boot", "MySQL", "Stripe"],
+    image: "/ecommerce.png",
+    live: "https://ecommerce-angular-jzzhang.netlify.app",
+    github: "https://github.com/JZZhang04/angular-ecommerce",
   },
   {
     eyebrow: "LLM Workflow",

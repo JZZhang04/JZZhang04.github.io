@@ -129,6 +129,15 @@ const projects: Project[] = [
     github: "https://github.com/JZZhang04/Kanbas-front-end",
   },
   {
+    eyebrow: "Interactive Simulation",
+    title: "Inspection!",
+    description:
+      "A first-person 3D game featuring real-time physics, interactive environments, and asymmetric gameplay built around concealing and detecting contraband.",
+    stack: ["Godot 4", "GDScript", "3D Physics", "State Machine"],
+    image: "/game.png",
+    github: "https://github.com/JZZhang04/inspection-game",
+  },
+  {
     eyebrow: "GeoAI Guide",
     title: "City Explorer with RAG",
     description:
